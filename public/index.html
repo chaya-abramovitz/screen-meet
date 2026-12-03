@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ScreenMeet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b6de0'/%3E%3Crect x='6' y='8' width='20' height='13' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12 25h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<!-- Start a meeting -->
+<main id="v-home" class="card-view" hidden>
+  <section class="card">
+    <h1>ScreenMeet</h1>
+    <p class="lead">Share your screen with someone in a private room. No account needed.</p>
+    <form id="f-create" autocomplete="off">
+      <label for="c-name">Your name</label>
+      <input id="c-name" maxlength="30" placeholder="e.g. Alex" required>
+      <label for="c-title">Meeting name <span class="opt">(optional)</span></label>
+      <input id="c-title" maxlength="60" placeholder="e.g. Billing review">
+      <label for="c-pw">Password <span class="opt">(optional)</span></label>
+      <input id="c-pw" type="password" maxlength="128" autocomplete="new-password" placeholder="6 or more characters">
+      <label class="check"><input id="c-approve" type="checkbox" checked> Let people in one by one (waiting room)</label>
+      <p class="hint">You will be the host. Only you can remove people or choose who may share. Up to 2 people can share at a time.</p>
+      <p id="c-err" class="err" role="alert" hidden></p>
+      <button class="primary wide" type="submit" id="c-go">Start meeting</button>
+    </form>
+    <p class="hint center">Have an invite link? Just open it.</p>
+  </section>
+</main>
+
+<!-- Join a meeting -->
+<main id="v-join" class="card-view" hidden>
+  <section class="card">
+    <h1 id="j-title">Join meeting</h1>
+    <p class="lead" id="j-sub"></p>
+    <form id="f-join" autocomplete="off">
+      <label for="j-name">Your name</label>
+      <input id="j-name" maxlength="30" placeholder="e.g. Sam" required>
+      <div id="j-pwrow" hidden>
+        <label for="j-pw">Meeting password</label>
+        <input id="j-pw" type="password" maxlength="128" autocomplete="off">
+      </div>
+      <p id="j-err" class="err" role="alert" hidden></p>
+      <button class="primary wide" type="submit" id="j-go">Join</button>
+    </form>
+  </section>
+</main>
+
+<!-- Waiting room / messages -->
+<main id="v-wait" class="card-view" hidden>
+  <section class="card center">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1 id="w-title">Waiting for the host</h1>
+    <p class="lead" id="w-text">The host will let you in shortly.</p>
+    <button id="w-cancel" type="button">Cancel</button>
+  </section>
+</main>
+
+<main id="v-msg" class="card-view" hidden>
+  <section class="card center">
+    <h1 id="m-title"></h1>
+    <p class="lead" id="m-text"></p>
+    <button class="primary" id="m-btn" type="button" hidden></button>
+    <p class="hint"><a id="m-new" href="/">Start your own meeting</a></p>
+  </section>
+</main>
+
+<!-- The meeting -->
+<div id="v-room" hidden>
+  <header class="bar">
+    <div class="bar-left">
+      <strong id="r-title" class="room-title">Meeting</strong>
+      <span id="r-conn" class="chip" role="status">Connecting…</span>
+      <span id="r-lock" class="chip warn" hidden>Locked</span>
+      <span id="r-share" class="chip ok" hidden>You can share</span>
+      <span id="r-away" class="chip warn" hidden>Host is away</span>
+    </div>
+    <div class="bar-right">
+      <button id="b-invite" type="button">Copy invite link</button>
+      <button id="b-people" type="button" aria-expanded="false" aria-controls="people">People <span id="n-people" class="badge">0</span></button>
+      <button id="b-settings" type="button" hidden>Settings</button>
+      <button id="b-leave" class="danger" type="button">Leave</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <main id="main" class="stage-wrap" tabindex="-1">
+      <div id="stage" class="stage"></div>
+      <div id="empty" class="empty">
+        <h2 id="empty-h">Nobody is sharing yet</h2>
+        <p id="empty-p"></p>
+      </div>
+    </main>
+
+    <aside id="people" class="people" aria-label="People" tabindex="-1" hidden>
+      <button id="b-people-close" class="small close" type="button">Close</button>
+      <section id="sec-waiting" hidden>
+        <h2>Waiting to join</h2>
+        <ul id="list-waiting" class="plist"></ul>
+      </section>
+      <section id="sec-requests" hidden>
+        <h2>Asking to share</h2>
+        <ul id="list-requests" class="plist"></ul>
+      </section>
+      <section>
+        <h2>In this meeting</h2>
+        <ul id="list-members" class="plist"></ul>
+        <p id="slots" class="hint"></p>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="controls">
+    <button id="b-share" class="primary" type="button">Share screen</button>
+    <button id="b-mic" type="button" aria-pressed="false" hidden>Unmute mic</button>
+  </footer>
+</div>
+
+<!-- Host settings -->
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <form method="dialog" id="dlg-close-form"><button class="x" aria-label="Close settings">×</button></form>
+  <h2 id="dlg-h">Meeting settings</h2>
+
+  <label for="s-title">Meeting name</label>
+  <div class="row"><input id="s-title" maxlength="60"><button id="s-title-save" type="button">Save</button></div>
+
+  <label for="s-pw">Password</label>
+  <div class="row"><input id="s-pw" type="password" maxlength="128" autocomplete="new-password" placeholder="New password (6+ characters)">
+    <button id="s-pw-save" type="button">Set</button><button id="s-pw-clear" type="button">Remove</button></div>
+  <p id="s-pw-state" class="hint"></p>
+
+  <label class="check"><input id="s-approve" type="checkbox"> Let people in one by one (waiting room)</label>
+  <label class="check"><input id="s-lock" type="checkbox"> Lock meeting (nobody new can join)</label>
+
+  <p id="s-status" class="status" role="status" aria-live="polite"></p>
+
+  <hr>
+  <button id="s-admin-link" type="button">Copy host recovery link</button>
+  <p class="hint">Keep this link private. Opening it on another device makes that device the host.</p>
+  <button id="s-end" class="danger" type="button">End meeting for everyone</button>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

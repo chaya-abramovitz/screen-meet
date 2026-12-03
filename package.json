@@ -1,0 +1,19 @@
+{
+  "name": "screenmeet",
+  "version": "2.0.0",
+  "description": "Two-presenter screen sharing rooms (WebRTC) with admin controls, optional passwords and a waiting room",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.js",
+    "build:exe": "node build.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

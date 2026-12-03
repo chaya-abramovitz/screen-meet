@@ -1,0 +1,15 @@
+# Render "Blueprint": lets Render set everything up from this repo (New + > Blueprint).
+services:
+  - type: web
+    name: screenmeet
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      # TRUST_PROXY is deliberately NOT set: until it is confirmed which header Render can be trusted for,
+      # everyone shares one address for the per-person limits (about 5 rooms and 6 people per room).
+      - key: ROOM_IDLE_HOURS
+        value: "6"
