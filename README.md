@@ -7,45 +7,31 @@ Private rooms where people share their screens in the browser. No accounts, no i
 - Optional **password**, optional **waiting room** (host lets people in one by one), **lock**, **remove / block**.
 - Share your screen, and optionally your microphone. Both people can share at once.
 
-## Run it: the single file
+## How to run it
 
-**`ScreenMeet.exe` is the whole app in one file** (Node, the server, the web page and the tunnel are inside). Nothing to install.
+**Double-click `start-public.bat`.** That is the file to use. It starts ScreenMeet and gives you a public link to send to your guests.
 
-1. Double-click `ScreenMeet.exe`. A window opens, and your browser opens on the meeting page.
-2. The window prints a public `https://....trycloudflare.com` address. Start the meeting in your browser, click **Copy invite link**, and send that link to your guests.
-3. Keep the window open during the meeting. Closing it ends the meeting and the public address.
+You need two things the first time only:
 
-Options (run from a terminal, or in a shortcut's Target): `ScreenMeet.exe --local` (only this PC, no public address), `--no-browser`, `--port=8080`.
+1. **Node.js 18 or newer** from https://nodejs.org (install it like any normal program).
+2. **The tunnel program.** Download `cloudflared-windows-amd64.exe` from https://github.com/cloudflare/cloudflared/releases, create a folder called `tools` next to `start-public.bat`, save the file inside it and rename it to `cloudflared.exe`.
 
-If Cloudflare says "too many requests" it falls back to local mode and tells you. Wait a few minutes and start it again.
+Then, every time:
 
-**Windows warnings.** The exe is not code-signed, so Windows SmartScreen may say "Windows protected your PC" the first time (choose **More info → Run anyway**), and some company antivirus tools are wary of unsigned programs that open tunnels. If your IT policy blocks it, use the `.bat` route below instead.
+1. Double-click **`start-public.bat`**. A window opens, and your browser opens on the meeting page.
+2. The window shows a public `https://....trycloudflare.com` address. In your browser click **Start meeting**, then **Copy invite link**, and send that link to your guests.
+3. Keep the window open during the meeting. To finish, press **Enter** in the window (or Ctrl+C).
 
-**Building it yourself** (it is about 150 MB, so it is not stored in git; attach it to a GitHub Release instead):
+The public address is temporary: it changes every time you start, and stops working when you close the window. The PC that runs it is the "server", so it has to stay on for the whole meeting. If Cloudflare says "too many requests", wait a few minutes and try again.
 
-```powershell
-npm install
-npm run build:exe        # creates dist\ScreenMeet.exe
-```
-
-It needs `tools\cloudflared.exe` (download `cloudflared-windows-amd64.exe` from https://github.com/cloudflare/cloudflared/releases and save it under that name).
-
-## Run it without the exe
-
-You need Node.js 18 or newer (https://nodejs.org). Then:
-
-| What you want | Do this |
+| File | What it does |
 |---|---|
-| Try it on your own PC | double-click `start.bat` (opens http://localhost:3000, or the next free port) |
-| Let people elsewhere join | double-click `start-public.bat` |
-| Run by hand | `npm install` then `npm start` |
-| Stop everything that is still running in the background | double-click `stop.bat` |
+| **`start-public.bat`** | Lets people elsewhere join. **This is the one to double-click.** |
+| `start.bat` | Runs it on your own PC only, for trying it out (opens http://localhost:3000, or the next free port) |
+| `stop.bat` | Stops anything ScreenMeet left running in the background |
+| `npm install`, then `npm start` | Advanced: run it by hand |
 
-To end a meeting, press Enter in the window (or Ctrl+C), not the X. If a window was closed with the X, its public address can keep running in the background. `start.bat`, `start-public.bat` and `stop.bat` all clean that up, and only ScreenMeet's own processes are touched.
-
-`start-public.bat` opens a temporary public `https://....trycloudflare.com` address through a Cloudflare quick tunnel (no account needed). Click **Copy invite link** inside the meeting and send that link to your guests. The address changes every time you start it, and it stops working when you close the window. The PC that runs it is the "server", so it has to stay on for the length of the meeting.
-
-`start-public.bat` needs `tools\cloudflared.exe`. The first time, download it from https://github.com/cloudflare/cloudflared/releases (the Windows amd64 file) and put it in the `tools` folder.
+End a meeting with Enter or Ctrl+C, not the X. If a window was closed with the X, its public address can keep running in the background. `start.bat`, `start-public.bat` and `stop.bat` all clean that up, and only touch ScreenMeet's own processes.
 
 ### The host's key
 
